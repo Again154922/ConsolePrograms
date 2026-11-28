@@ -2,19 +2,32 @@
 
 namespace MorseCode;
 
-public class Encoder(string message)
+public class Encoder(char invalidChar = '?')
 {
-    public string Message { get; } = message.Trim().ToUpperOrdinal();
+    public char InvalidChar { get; } = invalidChar;
 
-    public string EncodeToMorseCode()
+    /// <summary>
+    /// Encodes the message to Morse code using the MorseCodeArray defined in the Code class.
+    /// Invalid characters are replaced with a question mark ("?").
+    /// </summary>
+    public string EncodeToMorseCode(string message)
     {
         string result = "";
+        string upperMessage = string.Join(
+            ' ',
+            message
+                .Trim()
+                .ToUpperOrdinal()
+                .Split(' ', StringSplitOptions.RemoveEmptyEntries));
         
-        foreach (var charactor in Message)
+        for (int i = 0; i < upperMessage.Length; i++)
         {
+            char charactor = upperMessage[i];
             result += Code.MorseCodeArray
-                .FirstOrDefault(c => c.charactor == charactor, (charactor: '?', code: "?"))
+                .FirstOrDefault(c => c.charactor == charactor, (charactor: InvalidChar, code: $"{InvalidChar}"))
                 .code;
+            try { result += result[^1] == '/' || upperMessage[i + 1] == ' ' ? "" : " "; }
+            catch (IndexOutOfRangeException) { }
         }
 
         return result;
